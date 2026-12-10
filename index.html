@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find Raja!</title>
+<meta name="description" content="Raja the tiger escaped from Chennai Zoo. Can you catch him before midnight? A 10-minute deduction game for kids and families, in English and Tamil.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://findraja.com/">
+<meta property="og:title" content="Find Raja! / ராஜாவைத் தேடு! 🐯">
+<meta property="og:description" content="Raja the tiger escaped from Chennai Zoo. Can you catch him before midnight? Free, 10 minutes, English and தமிழ்.">
+<meta property="og:image" content="https://mbmbala.github.io/FindRaja/FindRaja-cover-630x500.png">
+<meta property="og:image:width" content="630">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312352b'/%3E%3Ccircle cx='22' cy='28' r='13' fill='%23e8731c'/%3E%3Ccircle cx='78' cy='28' r='13' fill='%23e8731c'/%3E%3Ccircle cx='22' cy='28' r='6.5' fill='%23ffe7c4'/%3E%3Ccircle cx='78' cy='28' r='6.5' fill='%23ffe7c4'/%3E%3Cellipse cx='50' cy='57' rx='38' ry='34' fill='%23e8731c'/%3E%3Cellipse cx='50' cy='71' rx='21' ry='15' fill='%23fff4e2'/%3E%3Cpath d='M44 23h12l-6 14zM13 50h16l-14 7zM87 50H71l14 7zM17 65h14l-12 6zM83 65H69l12 6z' fill='%232a1a10'/%3E%3Ccircle cx='36' cy='49' r='5.5' fill='%232a1a10'/%3E%3Ccircle cx='64' cy='49' r='5.5' fill='%232a1a10'/%3E%3Cpath d='M43 63h14l-7 7z' fill='%233a1c12'/%3E%3Cpath d='M50 70q-6 8-12 3M50 70q6 8 12 3' stroke='%232a1a10' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Thambi+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
@@ -504,7 +513,7 @@ function applyStatic(){
   $('#stepPrev').setAttribute('aria-label',X.prev);$('#stepNext').setAttribute('aria-label',X.next);
   $('#rules').innerHTML=X.rules;$('#rules2').innerHTML=X.rules;
   const lb=$('#lang');lb.textContent=X.langBtn;lb.lang=lang==='en'?'ta':'en';
-  const tw=$('#topwa');tw.href='https://wa.me/?text='+encodeURIComponent(X.inv+'\n'+X.tag+'\n'+X.play+' https://findraja.itch.io/v1\n#FindRaja');tw.setAttribute('aria-label',X.topShareL);
+  const tw=$('#topwa');tw.href='https://wa.me/?text='+encodeURIComponent(X.inv+'\n'+X.tag+'\n'+X.play+' https://findraja.com\n#FindRaja');tw.setAttribute('aria-label',X.topShareL);
 }
 
 function render(){
@@ -560,7 +569,7 @@ function render(){
 function shareText(){
   const X=tx(),win=g.stars>0;
   const end=win?(g.over==='cage'?'🐯🪤':'🐯😴'):(g.over==='escape'?'🌳':'🌙');
-  return X.share(X[g.d],win,timeOf(g.turn),'⭐'.repeat(g.stars))+'\n'+g.acts.join('')+end+(win?'\n'+X.beat:'')+'\n'+X.tag+'\n'+X.play+' https://findraja.itch.io/v1\n#FindRaja';
+  return X.share(X[g.d],win,timeOf(g.turn),'⭐'.repeat(g.stars))+'\n'+g.acts.join('')+end+(win?'\n'+X.beat:'')+'\n'+X.tag+'\n'+X.play+' https://findraja.com\n#FindRaja';
 }
 /* replay steps: one per player turn, starting from where Raja hid when the player arrived (head start not shown) */
 function buildSteps(){
