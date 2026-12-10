@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Raja!</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312352b'/%3E%3Ccircle cx='22' cy='28' r='13' fill='%23e8731c'/%3E%3Ccircle cx='78' cy='28' r='13' fill='%23e8731c'/%3E%3Ccircle cx='22' cy='28' r='6.5' fill='%23ffe7c4'/%3E%3Ccircle cx='78' cy='28' r='6.5' fill='%23ffe7c4'/%3E%3Cellipse cx='50' cy='57' rx='38' ry='34' fill='%23e8731c'/%3E%3Cellipse cx='50' cy='71' rx='21' ry='15' fill='%23fff4e2'/%3E%3Cpath d='M44 23h12l-6 14zM13 50h16l-14 7zM87 50H71l14 7zM17 65h14l-12 6zM83 65H69l12 6z' fill='%232a1a10'/%3E%3Ccircle cx='36' cy='49' r='5.5' fill='%232a1a10'/%3E%3Ccircle cx='64' cy='49' r='5.5' fill='%232a1a10'/%3E%3Cpath d='M43 63h14l-7 7z' fill='%233a1c12'/%3E%3Cpath d='M50 70q-6 8-12 3M50 70q6 8 12 3' stroke='%232a1a10' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Thambi+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: playful, warm, a family board game you can finish over chai.
+   IDEA: a hand-painted zoo park map that rangers mark up with pugmarks and cages.
+   PICTURE: the 6x7 map itself, big, at the top; Raja appears on it when found.
+   COLOUR and TYPE: jungle green ground, sand panels, tiger orange accent; Baloo 2 + Nunito.
+   LAYOUT: title band, then board; controls under it on phones, beside it on wide screens. */
+:root{color-scheme:light dark;--bg:light-dark(#f6ead2,#0f221b);--ink:light-dark(#1f1a12,#f3ead8);--soft:light-dark(#6b5b43,#c4b79c);--card:light-dark(#fffaf0,#18332a);--line:light-dark(#e3d3b2,#2c4b3f);--deep:#12352b;--acc:#e8731c;--acc2:light-dark(#b9520c,#ff9a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 100 100">
+    <circle cx="22" cy="26" r="14" fill="#e8731c"/><circle cx="78" cy="26" r="14" fill="#e8731c"/>
+    <circle cx="22" cy="26" r="7" fill="#ffe7c4"/><circle cx="78" cy="26" r="7" fill="#ffe7c4"/>
+    <ellipse cx="50" cy="57" rx="40" ry="36" fill="#e8731c"/>
+    <ellipse cx="50" cy="56" rx="40" ry="36" fill="none" stroke="#b9520c" stroke-width="3" opacity=".5"/>
+    <ellipse cx="50" cy="72" rx="22" ry="16" fill="#fff4e2"/>
+    <path d="M44 21h12l-6 15zM11 50h17l-15 7zM89 50H72l15 7zM15 66h15l-13 6zM85 66H70l13 6z" fill="#2a1a10"/>
+    <path d="M43 64h14l-7 7z" fill="#3a1c12"/>
+    <path d="M50 71q-6 8-12 3M50 71q6 8 12 3" stroke="#2a1a10" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="paw" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="66" rx="23" ry="19"/><circle cx="24" cy="40" r="10"/><circle cx="41" cy="25" r="10"/><circle cx="59" cy="25" r="10"/><circle cx="76" cy="40" r="10"/>
+  </symbol>
+  <filter id="blurf" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <symbol id="seen" viewBox="0 0 100 100">
+    <g filter="url(#blurf)" opacity=".9"><circle cx="22" cy="26" r="14" fill="#e8731c"/><circle cx="78" cy="26" r="14" fill="#e8731c"/><ellipse cx="50" cy="57" rx="40" ry="36" fill="#e8731c"/><ellipse cx="50" cy="72" rx="22" ry="16" fill="#fff4e2"/><path d="M44 21h12l-6 15zM11 50h17l-15 7zM89 50H72l15 7z" fill="#2a1a10"/><circle cx="36" cy="49" r="5.5" fill="#2a1a10"/><circle cx="64" cy="49" r="5.5" fill="#2a1a10"/></g>
+  </symbol>
+  <symbol id="dart" viewBox="0 0 100 100">
+    <g transform="rotate(35 50 60)"><rect x="47" y="22" width="6" height="40" rx="2" fill="#6b4a2b"/><path d="M50 74l-6-12h12z" fill="#8f98a3"/><path d="M50 26l-11-13 11 6 11-6z" fill="#e24b4a"/></g>
+  </symbol>
+  <symbol id="cage" viewBox="0 0 100 100">
+    <rect x="14" y="20" width="72" height="62" rx="6" fill="#ffffffcc" stroke="#3a2a1a" stroke-width="6"/>
+    <path d="M32 20v62M50 20v62M68 20v62" stroke="#3a2a1a" stroke-width="5"/>
+  </symbol>
+</svg>
+
+<style>
+.top{background:var(--deep);color:#f6ead2;padding:22px max(4vw,16px) 18px;background-image:repeating-linear-gradient(115deg,transparent 0 46px,#0c2820 46px 58px)}
+.top .in{max-width:1180px;margin:auto;display:grid;gap:10px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.howbtn{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;background:#ffb15c;color:#1f1a12;font-weight:800;border-radius:999px;padding:8px 16px 8px 8px;min-height:44px;cursor:pointer}
+.howbtn b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1f1a12;color:#ffb15c;font-size:17px}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:14px}
+.modal .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:18px 18px 16px}
+.modal h2{font-size:26px;margin-bottom:8px}
+.modal ul{margin:4px 0 0;padding-left:20px}.modal li{margin:6px 0}
+.modal .box{padding-top:0}
+.mhead{position:sticky;top:0;background:var(--card);padding:16px 0 12px;margin-bottom:4px;border-bottom:1px solid var(--line);z-index:1}
+.modal .again{width:100%;margin-top:4px}
+@media(max-width:600px){.top{padding:8px 10px}.wrap{padding-top:8px;gap:12px}.clock{margin-bottom:4px}.time{font-size:19px}.cell{aspect-ratio:1/.86}.cell svg{margin-top:8px;height:52%}.legend{margin-top:10px;font-size:13px;gap:2px 10px}}
+.top h1{font-size:clamp(34px,6vw,52px);color:#ffb15c}
+.top p{margin:0;max-width:60ch;color:#e5dcc4}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lang{border:2px solid #ffb15c;background:none;color:#ffb15c;font:800 16px/1 "Baloo Thambi 2","Baloo 2",sans-serif;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+:lang(ta) body,:lang(ta) h1,:lang(ta) h2,:lang(ta) .lb,:lang(ta) .time,:lang(ta) .share{font-family:"Baloo Thambi 2",Nunito,sans-serif}
+:lang(ta) .lvl button,:lang(ta) .act strong{font-family:"Baloo Thambi 2",sans-serif}
+.lvl{display:flex;gap:6px;background:#0a241c;padding:5px;border-radius:999px}
+.lvl button{border:0;background:none;color:#e5dcc4;padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer;font-weight:800}
+.lvl button[aria-pressed=true]{background:#ffb15c;color:#1f1a12}
+.hbtns{display:flex;gap:6px;align-items:center;flex:none}
+.sub{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sub .tagl{flex:1 1 100%}
+.lvsel{display:none;appearance:none;-webkit-appearance:none;border:2px solid #ffb15c;background:#0a241c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23ffb15c' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center/10px 6px;color:#ffb15c;font:800 14px/1 Nunito,sans-serif;border-radius:999px;padding:6px 24px 6px 10px;min-height:40px;cursor:pointer}
+:lang(ta) .lvsel{font-family:"Baloo Thambi 2",sans-serif}
+.lvsel option{color:#1f1a12;background:#fff}
+.topwa{flex:none;display:inline-flex;align-items:center;gap:6px;background:#1f8f4e;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 16px;min-height:44px}
+.topwa svg{width:18px;height:18px;flex:none}
+@media(max-width:600px){.top .in{gap:6px}.hd{gap:6px}.top h1{font-size:25px;flex:1 1 auto}:lang(ta) .top h1{font-size:19px;line-height:1.15}.top p{font-size:13px;line-height:1.3}.howbtn{padding:4px;min-height:40px;min-width:40px;justify-content:center}.howbtn span{display:none}.top .lang{padding:6px 10px;min-height:40px;font-size:14px;flex:none}.lvsel{display:block}.sub .lvl{display:none}.sub{flex-wrap:nowrap}.sub .tagl{flex:1 1 auto}.topwa{min-height:40px;padding:6px 10px;font-size:14px}}
+</style>
+<header class="top"><div class="in">
+  <div class="hd"><h1 data-t="title">Find Raja!</h1><div class="hbtns">
+    <select class="lvsel" id="lvsel" aria-label="Difficulty"><option value="easy" data-t="easy">Easy</option><option value="normal" data-t="normal">Normal</option><option value="hard" data-t="hard">Hard</option></select>
+    <button class="howbtn" id="howbtn"><b aria-hidden="true">?</b><span data-t="howBtn">How to play</span></button>
+    <button class="lang" id="lang" lang="ta">தமிழ்</button>
+  </div></div>
+  <div class="sub">
+    <p data-t="tag" class="tagl">Raja the tiger escaped from Chennai Zoo. Can you catch him before midnight?</p>
+    <div class="lvl" role="group" aria-label="Difficulty">
+      <button data-d="easy" data-t="easy">Easy</button><button data-d="normal" data-t="normal">Normal</button><button data-d="hard" data-t="hard">Hard</button>
+    </div>
+    <a class="topwa" id="topwa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#fff"/><path d="M8.6 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .9-.7 1.7-1.7 1.8-2.6.2-6.4-3.4-6.3-6.2 0-.7.1-1.3.2-1.9z" fill="#1f8f4e"/></svg><span data-t="topShare">Share</span></a>
+  </div>
+</div></header>
+
+<style>
+.wrap{max-width:1180px;margin:auto;padding:18px max(4vw,12px) 40px;display:grid;gap:18px}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
+.clock{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.time{font:800 22px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.turnb{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:800 14px/1.2 Nunito,sans-serif;color:var(--acc2);white-space:nowrap}
+.turnb.win{background:light-dark(#e6f3ec,#1e4538);color:light-dark(#15573c,#8ce0bc);border-color:light-dark(#9bc9b2,#2f6653)}
+.turnb.lose{background:light-dark(#fdecea,#471b18);color:light-dark(#a6261b,#ff9b91);border-color:light-dark(#ebada6,#78312b)}
+.inv{display:flex;gap:6px}
+.invp{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;min-height:36px;font:800 15px/1 Nunito,sans-serif;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.invp b{color:var(--acc2)}
+.invp.on{border-color:var(--acc);background:light-dark(#fff1e2,#3a2a18)}
+.invp:disabled{opacity:.45;cursor:not-allowed}
+.pips{display:flex;gap:4px;flex:1;min-width:150px}
+.pips i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.pips i.d{background:#f2c14e}.pips i.n{background:#4b4f9e}.pips i.now{outline:2px solid var(--ink);outline-offset:1px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;background:#5a3e26;border-radius:16px;box-shadow:0 10px 0 #3d2916,0 18px 30px #0003;max-width:600px;margin:auto;transition:background .6s}
+.board.night{background:#1c2148;box-shadow:0 10px 0 #10132e,0 18px 30px #0005}
+.cell{aspect-ratio:1;border:0;border-radius:9px;position:relative;cursor:pointer;padding:0;display:grid;place-items:center;overflow:hidden;color:#1d2a16}
+.cell::before{content:"";position:absolute;inset:0;background:#0b1240;opacity:0;transition:opacity .6s}
+.night .cell::before{opacity:.42}
+.lb{position:absolute;left:5px;top:3px;font:800 13px/1.2 Nunito,sans-serif;z-index:1}
+.dk .lb{color:#fff;text-shadow:0 1px 2px #0008}
+.cell svg{width:58%;height:58%;position:relative;z-index:1;margin-top:10px}
+.t-F{background:radial-gradient(circle at 25% 70%,#173d24 0 18%,transparent 19%),radial-gradient(circle at 70% 40%,#173d24 0 20%,transparent 21%),#24583a}
+.t-T{background:radial-gradient(circle at 28% 62%,#3d7a3a 0 20%,transparent 21%),radial-gradient(circle at 72% 72%,#3d7a3a 0 18%,transparent 19%),#5f9a58}
+.t-G{background:#a9c96f}
+.t-L{background:repeating-linear-gradient(170deg,#4aa3c9 0 8px,#5db4d8 8px 11px)}
+.t-K{background:#efdfb2}
+.t-H{background:linear-gradient(#0000 60%,#b77d44 60%),#dca469}
+.t-R{background:linear-gradient(#0000 47%,#e9e3c9 47% 53%,#0000 53%),#6e6862}
+.t-S{background:#f2c14e}
+.t-E{background:#cf9472}
+.t-D{background:repeating-linear-gradient(90deg,#9c5338 0 6px,#b5654a 6px 14px)}
+.t-C{background:#a8a89c}
+.cell.poss{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--acc)}
+.cell.end-win{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #39e27a;z-index:2}
+.cell.end-lose{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #ff4d4d;z-index:2}
+.cell.tip::after{content:"";position:absolute;inset:3px;border:3px dashed #fff;border-radius:7px;z-index:2;box-shadow:0 0 0 2px #0006}
+.cell.tip.tipL::after{border-color:#39e27a;border-width:4px;box-shadow:0 0 0 2px #0008}
+.board{position:relative}
+.trailsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.walk{margin:14px auto 0;max-width:600px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:10px 14px;font-weight:800;font-size:17px;display:grid;gap:10px}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap}
+.walk button{border:2px solid var(--acc);background:var(--card);color:var(--ink);font-weight:800;border-radius:999px;padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;font-size:16px}
+.walk button.pri{background:var(--acc);color:#1f1a12}
+.walk button:disabled{opacity:.4;cursor:not-allowed}
+.cell.raja svg{width:78%;height:78%;margin-top:6px;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:16px;color:var(--soft);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:18px;height:18px}
+</style>
+<main class="wrap">
+<section aria-label="Map">
+  <div class="clock"><span class="time" id="time"></span><span class="turnb" id="turnb"></span><div class="inv"><button type="button" class="invp" id="topDarts"></button><button type="button" class="invp" id="topCages"></button></div><div class="pips" id="pips" aria-hidden="true"></div></div>
+  <div class="board" id="board"></div>
+  <div class="walk" id="walk" hidden><span id="walkt"></span><div class="wbtns"><button type="button" id="stepPrev">◀</button><button type="button" id="stepNext">▶</button><button type="button" id="replay" data-t="again2">Replay path</button><button type="button" class="pri" id="walkAgain" data-t="again">Play again</button></div></div>
+  <div class="legend">
+    <span><svg fill="#7a1c00" stroke="#fff8eb" stroke-width="5" paint-order="stroke"><use href="#paw"/></svg><span data-t="lg1"></span></span>
+    <span><svg fill="#fff8e7" stroke="#5a3e26" stroke-width="6" paint-order="stroke"><use href="#paw"/></svg><span data-t="lg2"></span></span>
+    <span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="none" stroke="#666" stroke-width="2.5"/></svg><span data-t="lg3"></span></span>
+    <span><svg viewBox="0 0 100 100"><use href="#seen"/></svg><span data-t="lg4"></span></span>
+  </div>
+  <label class="tog" id="togrow"><input type="checkbox" id="show"> <span data-t="show"></span> <span id="cnt" style="color:var(--soft)"></span></label>
+</section>
+<style>
+.panel{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.msg h2{font-size:24px}
+.msg p{margin:6px 0 0;color:var(--soft)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-weight:800}
+.stats b{color:var(--acc2)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.act{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:64px;text-align:left;cursor:pointer;display:grid;gap:2px}
+.act strong{font-size:17px}.act small{font-size:13px;color:var(--soft)}
+.act[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff1e2,#3a2a18)}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.hint{margin:10px 0 0;font-weight:700;color:var(--acc2)}
+.hint.coach{background:light-dark(#fff1e2,#3a2a18);border:2px solid var(--acc);border-radius:12px;padding:6px 10px;color:var(--ink)}
+.act.rec:not([aria-pressed=true]){border-color:var(--acc);border-style:dashed}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+#togrow{justify-content:center;margin-top:6px}
+.act strong{display:flex;gap:6px;align-items:center}.act .short{display:none}
+@media(max-width:859px){
+  body.playing{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  #play .hint.coach{padding:4px 8px;line-height:1.3}
+  #play{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:16px 16px 0 0;border:0;border-top:3px solid var(--acc);box-shadow:0 -6px 20px #0003;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #play .stats,#play .act small{display:none}
+  #play .acts{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:0!important;max-width:600px;margin-inline:auto}
+  #play .act{min-height:56px;padding:6px 4px;border-radius:12px;text-align:center;place-items:center}
+  #play .act strong{flex-direction:column;gap:2px;font-size:14px;line-height:1.15}
+  #play .act .ic{font-size:20px;line-height:1}
+  #play .act .full{display:none}#play .act .short{display:block}
+  #play .hint{margin:6px auto 0;font-size:14px;text-align:center;max-width:600px}
+}
+@media(max-width:600px) and (max-height:800px){.cell{aspect-ratio:1/.8!important}#play .act{min-height:50px!important}}
+@media(max-width:600px){.clock{gap:6px}.time{font-size:18px}.turnb{font-size:13px;padding:3px 8px}.invp{font-size:14px;padding:3px 8px}.clock{row-gap:6px}.pips{flex:1 1 100%;order:9;min-width:0}.pips i{height:6px}}
+.end{text-align:center}
+.end svg.big{width:110px;height:110px}
+.stars{font:800 30px/1 "Baloo 2";color:#f2a51c;letter-spacing:4px;margin:6px 0}
+.share{white-space:pre-wrap;text-align:left;background:light-dark(#fff1e2,#2a2216);border-radius:12px;padding:12px;font:700 15px/1.5 Nunito,sans-serif;margin:14px 0 8px}
+.sbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sbtn a.wabig{flex:1 1 100%;justify-content:center;background:#1f8f4e;border-color:#1f8f4e;color:#fff;font-size:17px;min-height:52px}
+.sbtn button,.sbtn a{border:2px solid var(--acc);background:var(--card);color:var(--ink);font-weight:800;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.again{margin-top:12px;border:0;background:var(--acc);color:#1f1a12;font-weight:800;border-radius:999px;padding:12px 26px;min-height:48px;cursor:pointer;font-size:17px}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details ul{margin:4px 0 0;padding-left:20px}details li{margin:4px 0}
+.modal ol li,details ol li{margin:4px 0}
+.log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--soft);max-height:170px;overflow:auto}
+.log li{padding:5px 0;border-top:1px dashed var(--line)}
+</style>
+<aside class="panel">
+  <div class="card msg" aria-live="polite"><h2 id="msg"></h2><p id="sub"></p></div>
+  <div class="card" id="play">
+    <div class="stats"><span><span data-t="darts"></span> <b id="darts">3</b></span><span><span data-t="cages"></span> <b id="cages">2</b></span></div>
+    <div class="acts" style="margin-top:12px">
+      <button class="act" data-m="search"><strong><span class="ic" aria-hidden="true">🔍</span><span class="full" data-t="s1"></span><span class="short" data-t="s1x"></span></strong><small data-t="s1s"></small></button>
+      <button class="act" data-m="tip"><strong><span class="ic" aria-hidden="true">💬</span><span class="full" data-t="s2"></span><span class="short" data-t="s2x"></span></strong><small data-t="s2s"></small></button>
+      <button class="act" data-m="cage"><strong><span class="ic" aria-hidden="true">🪤</span><span class="full" data-t="s3"></span><span class="short" data-t="s3x"></span></strong><small data-t="s3s"></small></button>
+      <button class="act" data-m="dart"><strong><span class="ic" aria-hidden="true">🎯</span><span class="full" data-t="s4"></span><span class="short" data-t="s4x"></span></strong><small data-t="s4s"></small></button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <div class="card end" id="end" hidden></div>
+  <div class="card"><details><summary data-t="how"></summary><div id="rules"></div></details></div>
+  <div class="card"><strong data-t="log"></strong><ul class="log" id="log"></ul></div>
+</aside>
+</main>
+<style>
+.foot{text-align:center;color:var(--soft);font-size:14px;padding:8px 16px 32px;max-width:640px;margin:auto}
+.foot p{margin:2px 0}
+.modal .box.endbox{position:relative;text-align:center;padding:20px 18px 18px;max-width:420px}
+.endbox svg.big{width:96px;height:96px}
+.endbox h2{font-size:26px;margin:6px 0 4px}
+.endbox h2.won{color:light-dark(#15573c,#8ce0bc)}.endbox h2.lost{color:light-dark(#a6261b,#ff9b91)}
+.endbox p{margin:4px 0;color:var(--soft)}
+.endbox .sbtn{margin-top:12px}
+.endbox .ebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.endbox .ebtns button{flex:1 1 140px;margin-top:0}
+.ghost{border:2px solid var(--acc);background:var(--card);color:var(--ink);font-weight:800;border-radius:999px;padding:10px 16px;min-height:48px;cursor:pointer;font-size:16px}
+.xbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--soft);border-radius:50%}
+</style>
+<footer class="foot"><p data-t="fic"></p><p data-t="copy2"></p></footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mh"><div class="box"><div class="mhead"><h2 id="mh" data-t="how"></h2><button class="again" id="gotit" data-t="gotit"></button></div><div id="rules2"></div></div></div>
+<div class="modal" id="endpop" hidden role="dialog" aria-modal="true" aria-labelledby="eph"><div class="box endbox"><button type="button" class="xbtn" id="epx">×</button><div id="epbody"></div></div></div>
+
+
+<script>
+{
+const MAP=['FFFFFF','TGLLGT','GKLGHG','RRRRRR','HSGTKG','GTSLGH','EGDGGT'];
+const DARK='FTRDL';
+const W=6,H=7,N=W*H,DEN=6*W+2;
+const DIFF={easy:{tip:.85,night:.2,poss:true},normal:{tip:.7,night:.35,poss:false},hard:{tip:.55,night:.6,poss:false}};
+const PERS={hungry:{like:'K',stay:.6},curious:{like:'SH',stay:.5},lazy:{like:'TL',stay:2.5}};
+const L={
+en:{title:'Find Raja!',tag:'Raja the tiger escaped from Chennai Zoo. Can you catch him before midnight?',easy:'Easy',normal:'Normal',hard:'Hard',langBtn:'தமிழ்',
+  again2:'Replay path',lg1:'Dark paw: Raja is next door',lg2:'Light paw: 2 steps away',lg3:'Circle: far away',lg4:'Blurry face: Raja seen, not caught yet',topShare:'Share',topShareL:'Invite friends on WhatsApp',inv:"I'm playing Find Raja! 🐯",seePath:"See Raja's path",closeL:'Close',
+  darts:'Darts',cages:'Cages left',s1:'Search',s1x:'Search',s2x:'Ask',s3x:'Cage',s4x:'Dart',turn:(t)=>'Turn '+t+'/12',caughtBadge:'Caught!',escapedBadge:'Escaped',timeUpBadge:'Midnight',prev:'Previous step',next:'Next step',dartsLeft:n=>n+' darts left',cagesLeft:n=>n+' cages left',s1s:'Look for paw prints',s2:'Ask a local',s2s:'Did someone see him?',s3:'Cage',s3s:'Catch him if he walks in',s4:'Dart',s4s:'Make him sleep',
+  show:'Show where Raja might be',langurBar:'🐒 Langurs are shouting! Green dashes = always right.',coach:{spot:'💡 Raja is frozen! Use 🎯 Dart on his square.',fresh:'💡 Dark paw! Search a square next to it.',old:'💡 Light paw: he is 2 squares away. Search closer.',late:n=>'💡 Only '+n+' turn'+(n>1?'s':'')+' left! Try a 🎯 Dart or 🪤 Cage.',few:n=>'💡 Only '+n+' orange box'+(n>1?'es':'')+' left! Try a 🎯 Dart.'},gotit:"Got it, let's play!",play:'Play here:',fic:'Raja is a fictional tiger. This game is made just for fun and is not connected to any real zoo.',copy2:'© 2026 Find Raja. All rights reserved.',howBtn:'How to play',sq:n=>'('+n+' squares)',log:"Ranger's log",how:'How to play',
+  hint:{search:'Tap a square to search it.',cage:'Tap a square to set a cage.',dart:'Tap the square where you think Raja is.'},
+  rules:`<p style="margin:0 0 8px">Raja the tiger is hiding somewhere on the map. Find him and bring him home before midnight!</p>
+  <p style="margin:0 0 8px">⏰ You have <b>12 turns</b>, from 6:00 am to midnight. Each turn is <b>1½ hours</b>.</p>
+  <p style="margin:0 0 4px"><b>Each turn has 2 parts:</b></p><ol style="margin:0 0 8px;padding-left:22px">
+    <li><b>You:</b> pick one action at the bottom, then tap a square.</li>
+    <li><b>Raja:</b> takes one secret step to the next square: up, down, left or right. Not corners.</li></ol>
+  <p style="margin:0 0 4px">At 6:00 am Raja is hiding within 2 squares of the Den.</p>
+  <p style="margin:12px 0 4px"><b>Actions</b></p><ul>
+    <li>🔍 <b>Search:</b> tap a square. <b>Dark paw</b> = Raja is next door. <b>Light paw</b> = 2 squares away. <b>Circle</b> = far away. If you see Raja's <b>blurry face</b>, you found him, but he is <b>not caught yet</b>. Use a dart quickly!</li>
+    <li>💬 <b>Ask a local:</b> just tap the button. Someone tells you where they saw Raja, and those squares get <b>white dashes</b>. People sometimes get it wrong! But sometimes you'll hear 🐒 <b>langur monkeys</b> shouting alarm calls instead. Their squares get <b>green dashes</b>, and they are always right. This uses a turn.</li>
+    <li>🪤 <b>Cage (you have 2):</b> tap a square to set a cage. If Raja walks into it, you win! Tap a cage again to pick it up. That is free and does not use a turn.</li>
+    <li>🎯 <b>Dart (you have 3):</b> tap the square where you think Raja is. A hit puts him to sleep and you win! A miss scares him and he runs 2 squares (but never into the forest). A missed dart stays on the map with a red ✗.<br><b>After you find Raja with Search:</b><br>• <b>Easy:</b> he freezes, so dart that same square.<br>• <b>Normal:</b> he may freeze or move 1 square.<br>• <b>Hard:</b> he usually moves 1 square, so dart a square next to where you saw him.</li></ul>
+  <p style="margin:12px 0 4px"><b>Good to know</b></p><ul>
+    <li>🌙 <b>Night (after 6 pm):</b> light paws can't be seen, and Raja may sometimes take 2 steps.</li>
+    <li>❌ <b>You lose</b> if Raja reaches the dark green <b>Forest</b> at the top, or the clock reaches midnight.</li>
+    <li>⭐ <b>Stars:</b> 1 for the catch, +1 if before 6 pm, +1 if you used at most one dart.</li></ul>
+  <p style="margin:12px 0 4px"><b>Levels</b></p><ul>
+    <li><b>Easy:</b> orange boxes show every square where Raja might be. Most tips are true. If you see Raja, he freezes, so you can dart him. 💡 <b>Tips</b> in the bottom bar suggest your next move (Easy only).</li>
+    <li><b>Normal:</b> no orange boxes (you can turn them on). More rumours. Raja freezes only sometimes, and may take 2 steps at night.</li>
+    <li><b>Hard:</b> lots of rumours. Raja never freezes and often takes 2 steps at night.</li></ul>`,
+  Z:{F:'Forest',T:'Trees',G:'Grass',L:'Lake',K:'Goats',H:'Huts',R:'Road',S:'Shops',E:'Gate',D:'Den',C:'Cars'},
+  area:{above:'above the road',below:'below the road',road:'on the road',left:'on the left side',right:'on the right side'},
+  who:['The tea stall anna','An auto driver','A school bus driver','A goat herder','A flower seller','A school girl'],
+  midnight:'Midnight',early:'Early morning',
+  clock:(h,mm)=>{const ap=h>=12?'pm':'am';return (h%12||12)+':'+mm+' '+ap},
+  cell:(n,r,c)=>n+', row '+r+', column '+c,
+  m:{start:()=>["Raja's den is empty!","He got out an hour ago. Tap Search, then tap a square near the Den to look for paw prints."],
+    spot:n=>['You saw Raja at the '+n+'!','Not caught yet! He saw you too, so he may stay or run one step. Use a dart quickly!'],
+    spotE:n=>['You saw Raja at the '+n+'!','Not caught yet! He froze in surprise. Quick, use a dart on this square!'],
+    fresh:n=>['Dark paw prints!','Raja is next door to this '+n+' square!'],
+    old:()=>['Light paw prints.','Raja is 2 steps away from this square.'],
+    none:()=>['No paw prints.','Raja is far away from here.'],
+    noneN:()=>['No paw prints.','It is too dark to see far. Raja is not next door.'],
+    nodart:()=>['No darts left!','Try a cage or search instead.'],
+    miss:()=>['Missed!','Raja got scared and ran 2 steps away from that square.'],
+    cageUp:()=>['Cage picked up.','This does not use your turn. Put it somewhere else.'],
+    cageFull:()=>['You have used both cages.','Tap a cage to pick it up first.'],
+    bolt:n=>['Raja jumped out of the '+n+'!','He was hiding right there! He ran 2 steps away.'],
+    cageSet:n=>['Cage set at the '+n+'.','Maybe Raja will walk into it!'],
+    langur:w=>['The monkeys are shouting!','Langurs say Raja is '+w+'. Look for the green dashes. Langurs always tell the truth!'],
+    person:(who,w)=>[who+' says:','"I saw Raja '+w+'!" Look for the white dashes. But are they right?'],
+    dart:()=>['Got him!','The dart worked. Raja is having a nap.'],
+    cage:()=>['Caught in the cage!','Raja walked in and the door shut behind him.'],
+    escape:()=>['Raja reached the forest.','He ran into the big forest. Try again!'],
+    time:()=>["It's midnight.",'It is too dark to find Raja now. Try again!']},
+  safe:'You won: Raja is caught!',away:'You lost: Raja got away!',
+  pers:{hungry:'Today Raja was hungry and kept heading for the goats.',curious:'Today Raja was curious and wanted to see the people.',lazy:'Today Raja was sleepy and looked for shade and water.'},
+  watch:' Watch the map to see where he walked!',
+  starsNote:'★ Caught  •  ★ Before 6 pm  •  ★ Max 1 dart',
+  copy:'Copy my result',wa:'Share on WhatsApp',waWin:'Challenge a friend on WhatsApp',waLose:'Can your friends catch him? Ask on WhatsApp',beat:'Can you beat me? 💪',copied:'Copied! Paste it anywhere to share.',selected:'Text selected. Copy it to share.',again:'Play again',
+  share:(lv,win,time,st)=>'Find Raja! ('+lv+')\n'+(win?'I caught Raja at '+time+'! '+st:'Raja got away from me! 🐯💨'),
+  cap:{arrive:(t,n)=>t+': When you arrived, Raja was hiding at the '+n+'.',turn:(k,n,t)=>'Turn '+k+' of '+n+' · '+t+': ',act:{'🔍':'You searched.','💬':'You asked a local.','🪤':'You set a cage.','🎯':'You fired a dart.'},dartAt:n=>'You fired a dart at the '+n+'.',dartMiss:n=>'You fired a dart at the '+n+' and missed.',scared:n=>' Scared, Raja runs to the '+n+'.',stay:n=>' Raja stays at the '+n+'.',walk:n=>' Raja walks to the '+n+'.',run:n=>' Raja runs to the '+n+'.',back:n=>' Raja runs around and comes back to the '+n+'.',
+    cage:' Snap! Caught in the cage.',dart:' The dart hits. Sleepy tiger!',escape:' He runs into the forest.',time:' Then it gets too dark.'}},
+ta:{title:'ராஜாவைத் தேடு!',tag:'சென்னை உயிரியல் பூங்காவிலிருந்து ராஜா புலி தப்பிவிட்டான்! நள்ளிரவுக்குள் அவனைப் பிடிக்க முடியுமா?',easy:'எளிது',normal:'நடுத்தரம்',hard:'கடினம்',langBtn:'English',
+  again2:'பாதையைப் பாருங்கள்',lg1:'அடர் கால்தடம்: ராஜா பக்கத்துக் கட்டத்தில்',lg2:'வெளிர் கால்தடம்: 2 அடி தூரத்தில்',lg3:'வட்டம்: ரொம்ப தூரத்தில்',lg4:'மங்கலான முகம்: ராஜா தென்பட்டான், இன்னும் பிடிபடவில்லை',topShare:'பகிருங்கள்',topShareL:'WhatsApp-இல் நண்பர்களை அழையுங்கள்',inv:'நான் ராஜாவைத் தேடு! விளையாடுகிறேன் 🐯',seePath:'ராஜாவின் பாதையைப் பாருங்கள்',closeL:'மூடுங்கள்',
+  darts:'மயக்க ஊசிகள்',cages:'மீதமுள்ள கூண்டுகள்',s1:'தேடுங்கள்',s1x:'தேடுங்கள்',s2x:'கேளுங்கள்',s3x:'கூண்டு',s4x:'ஊசி',turn:(t)=>'நகர்வு '+t+'/12',caughtBadge:'பிடிபட்டான்!',escapedBadge:'தப்பினான்',timeUpBadge:'நள்ளிரவு',prev:'முந்தைய நகர்வு',next:'அடுத்த நகர்வு',dartsLeft:n=>'மீதமுள்ள ஊசிகள் '+n,cagesLeft:n=>'மீதமுள்ள கூண்டுகள் '+n,s1s:'கால்தடம் பாருங்கள்',s2:'ஊர்க்காரரிடம் கேளுங்கள்',s2s:'யாராவது பார்த்தார்களா?',s3:'கூண்டு வையுங்கள்',s3s:'உள்ளே வந்தால் பிடிபடுவான்',s4:'மயக்க ஊசி',s4s:'தூங்க வையுங்கள்',
+  show:'ராஜா இருக்கக்கூடிய இடங்களைக் காட்டவும்',langurBar:'🐒 குரங்குகள் கத்துகின்றன! பச்சைக் கோடுகள் = எப்போதும் சரி.',coach:{spot:'💡 ராஜா அசையாமல் நிற்கிறான்! அவன் கட்டத்தில் 🎯 ஊசி போடுங்கள்.',fresh:'💡 அடர் கால்தடம்! பக்கத்துக் கட்டத்தில் தேடுங்கள்.',old:'💡 வெளிர் கால்தடம்: 2 கட்டம் தள்ளி. அருகில் தேடுங்கள்.',late:n=>'💡 இன்னும் '+n+' நகர்வு மட்டுமே! 🎯 ஊசி அல்லது 🪤 கூண்டு பயன்படுத்துங்கள்.',few:n=>'💡 ஆரஞ்சுக் கட்டங்கள் '+n+' மட்டுமே! 🎯 ஊசி போட்டுப் பாருங்கள்.'},gotit:'புரிந்தது, விளையாடலாம்!',play:'இங்கே விளையாடுங்கள்:',fic:'ராஜா ஒரு கற்பனைப் புலி. இந்த விளையாட்டு வேடிக்கைக்காக மட்டுமே உருவாக்கப்பட்டது. எந்த உண்மையான உயிரியல் பூங்காவுடனும் இதற்குத் தொடர்பு இல்லை.',copy2:'© 2026 Find Raja. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',howBtn:'விதிகள்',sq:n=>'('+n+' கட்டங்கள்)',log:'ரேஞ்சர் குறிப்பேடு',how:'எப்படி விளையாடுவது',
+  hint:{search:'தேட ஒரு கட்டத்தைத் தொடுங்கள்.',cage:'கூண்டு வைக்க ஒரு கட்டத்தைத் தொடுங்கள்.',dart:'ராஜா இருக்கும் என்று நீங்கள் நினைக்கும் கட்டத்தைத் தொடுங்கள்.'},
+  rules:`<p style="margin:0 0 8px">ராஜா என்ற புலி வரைபடத்தில் எங்கோ ஒளிந்திருக்கிறான். நள்ளிரவுக்குள் அவனைக் கண்டுபிடித்து வீட்டுக்குக் கொண்டு வாருங்கள்!</p>
+  <p style="margin:0 0 8px">⏰ உங்களுக்கு <b>12 நகர்வுகள்</b> உள்ளன: காலை 6:00 முதல் நள்ளிரவு வரை. ஒவ்வொரு நகர்வும் <b>1½ மணி நேரம்</b>.</p>
+  <p style="margin:0 0 4px"><b>ஒவ்வொரு நகர்விலும் 2 பகுதிகள்:</b></p><ol style="margin:0 0 8px;padding-left:22px">
+    <li><b>நீங்கள்:</b> கீழே ஒரு செயலைத் தேர்ந்தெடுத்து, ஒரு கட்டத்தைத் தொடுங்கள்.</li>
+    <li><b>ராஜா:</b> ரகசியமாக பக்கத்துக் கட்டத்துக்கு ஒரு அடி நகர்வான்: மேலே, கீழே, இடது அல்லது வலது. மூலைகள் கிடையாது.</li></ol>
+  <p style="margin:0 0 4px">காலை 6:00 மணிக்கு ராஜா குகையிலிருந்து 2 கட்டங்களுக்குள் ஒளிந்திருப்பான்.</p>
+  <p style="margin:12px 0 4px"><b>செயல்கள்</b></p><ul>
+    <li>🔍 <b>தேடுங்கள்:</b> ஒரு கட்டத்தைத் தொடுங்கள். <b>அடர் கால்தடம்</b> = ராஜா பக்கத்துக் கட்டத்தில். <b>வெளிர் கால்தடம்</b> = 2 கட்டம் தள்ளி. <b>வட்டம்</b> = ரொம்ப தூரத்தில். ராஜாவின் <b>மங்கலான முகம்</b> தெரிந்தால், அவனைக் கண்டுபிடித்துவிட்டீர்கள், ஆனால் <b>இன்னும் பிடிக்கவில்லை</b>. சீக்கிரம் மயக்க ஊசி போடுங்கள்!</li>
+    <li>💬 <b>ஊர்க்காரரிடம் கேளுங்கள்:</b> பொத்தானைத் தொட்டால் போதும். ராஜாவை எங்கே பார்த்தார்கள் என்று ஒருவர் சொல்வார்; அந்தக் கட்டங்களில் <b>வெள்ளைக் கோடுகள்</b> தெரியும். சிலர் தவறாகச் சொல்வார்கள்! ஆனால் சில நேரம் 🐒 <b>குரங்குகள்</b> எச்சரிக்கை ஒலி எழுப்பும். அவை காட்டும் கட்டங்களில் <b>பச்சைக் கோடுகள்</b> தெரியும், அவை எப்போதும் சரியாகவே இருக்கும். இதற்கும் ஒரு நகர்வு ஆகும்.</li>
+    <li>🪤 <b>கூண்டு (2 உள்ளன):</b> ஒரு கட்டத்தைத் தொட்டு கூண்டு வையுங்கள். ராஜா அதில் நுழைந்தால் நீங்கள் வெற்றி பெறுவீர்கள்! கூண்டை மீண்டும் தொட்டால் எடுக்கலாம்; இதற்கு நகர்வு ஆகாது.</li>
+    <li>🎯 <b>மயக்க ஊசி (3 உள்ளன):</b> ராஜா இருக்கும் என்று நீங்கள் நினைக்கும் கட்டத்தைத் தொடுங்கள். சரியாகப் பட்டால் அவன் தூங்கிவிடுவான், நீங்கள் வெற்றி பெறுவீர்கள்! தவறினால் அவன் பயந்து 2 கட்டம் ஓடுவான் (ஆனால் காட்டுக்குள் போகமாட்டான்). தவறிய ஊசி சிவப்பு ✗ உடன் வரைபடத்தில் இருக்கும்.<br><b>தேடலில் ராஜாவைக் கண்ட பிறகு:</b><br>• <b>எளிது:</b> அவன் அசையாமல் நிற்பான், அதனால் அதே கட்டத்தில் ஊசி போடுங்கள்.<br>• <b>நடுத்தரம்:</b> அவன் நிற்கலாம் அல்லது 1 கட்டம் நகரலாம்.<br>• <b>கடினம்:</b> அவன் பெரும்பாலும் 1 கட்டம் நகர்வான், அதனால் நீங்கள் பார்த்த இடத்துக்குப் பக்கத்துக் கட்டத்தில் ஊசி போடுங்கள்.</li></ul>
+  <p style="margin:12px 0 4px"><b>தெரிந்துகொள்ளுங்கள்</b></p><ul>
+    <li>🌙 <b>இரவு (மாலை 6 மணிக்குப் பிறகு):</b> வெளிர் கால்தடம் தெரியாது, ராஜா சில நேரம் 2 அடி நகரலாம்.</li>
+    <li>❌ ராஜா மேலே உள்ள அடர் பச்சைக் <b>காடு</b> வரை சென்றாலோ, நள்ளிரவு ஆனாலோ <b>நீங்கள் தோற்றுவிடுவீர்கள்</b>.</li>
+    <li>⭐ <b>நட்சத்திரங்கள்:</b> பிடித்ததற்கு 1, மாலை 6 மணிக்கு முன் என்றால் +1, ஒரு ஊசிக்கு மேல் பயன்படுத்தாவிட்டால் +1.</li></ul>
+  <p style="margin:12px 0 4px"><b>நிலைகள்</b></p><ul>
+    <li><b>எளிது:</b> ராஜா இருக்கக்கூடிய எல்லாக் கட்டங்களையும் ஆரஞ்சுப் பெட்டிகள் காட்டும். பெரும்பாலான தகவல்கள் உண்மை. ராஜாவைக் கண்டால் அவன் அசையாமல் நிற்பான், அதனால் நீங்கள் ஊசி போடலாம். 💡 கீழே உள்ள பட்டையில் அடுத்து என்ன செய்யலாம் என்று <b>குறிப்புகள்</b> வரும் (எளிது நிலையில் மட்டும்).</li>
+    <li><b>நடுத்தரம்:</b> ஆரஞ்சுப் பெட்டிகள் இல்லை (நீங்கள் இயக்கலாம்). வதந்திகள் அதிகம். ராஜா சில நேரம் மட்டுமே அசையாமல் நிற்பான். இரவில் 2 அடி நடக்கலாம்.</li>
+    <li><b>கடினம்:</b> நிறைய வதந்திகள். ராஜா ஒருபோதும் நிற்கமாட்டான். இரவில் அடிக்கடி 2 அடி நடப்பான்.</li></ul>`,
+  Z:{F:'காடு',T:'மரம்',G:'புல்',L:'ஏரி',K:'ஆடு',H:'குடிசை',R:'சாலை',S:'கடை',E:'வாசல்',D:'குகை',C:'கார்'},
+  area:{above:'சாலைக்கு மேலே',below:'சாலைக்குக் கீழே',road:'சாலையில்',left:'இடது பக்கத்தில்',right:'வலது பக்கத்தில்'},
+  who:['டீக்கடை அண்ணா','ஒரு ஆட்டோ டிரைவர்','பள்ளி பஸ் டிரைவர்','ஒரு ஆடு மேய்ப்பவர்','ஒரு பூக்கடைக்காரர்','ஒரு பள்ளி மாணவி'],
+  midnight:'நள்ளிரவு',early:'அதிகாலை',
+  clock:(h,mm)=>(h<12?'காலை ':h<16?'மதியம் ':h<19?'மாலை ':'இரவு ')+(h%12||12)+':'+mm,
+  cell:(n,r,c)=>n+', வரிசை '+r+', நெடுவரிசை '+c,
+  m:{start:()=>['ராஜாவின் குகை காலியாக இருக்கிறது!',"அவன் ஒரு மணி நேரத்துக்கு முன் வெளியேறிவிட்டான். 'தேடுங்கள்' அழுத்தி, குகை அருகே ஒரு கட்டத்தைத் தொட்டுக் கால்தடம் தேடுங்கள்."],
+    spot:n=>[n+' கட்டத்தில் ராஜாவைப் பார்த்துவிட்டீர்கள்!','இன்னும் பிடிபடவில்லை! அவனும் உங்களைப் பார்த்துவிட்டான், அங்கேயே இருக்கலாம் அல்லது ஒரு அடி ஓடலாம். சீக்கிரம் மயக்க ஊசி போடுங்கள்!'],
+    spotE:n=>[n+' கட்டத்தில் ராஜாவைப் பார்த்துவிட்டீர்கள்!','இன்னும் பிடிபடவில்லை! அவன் திகைத்து அசையாமல் நிற்கிறான். சீக்கிரம், இந்தக் கட்டத்தில் மயக்க ஊசி போடுங்கள்!'],
+    fresh:n=>['அடர் கால்தடம்!','ராஜா இந்த '+n+' கட்டத்துக்குப் பக்கத்தில் இருக்கிறான்!'],
+    old:()=>['வெளிர் கால்தடம்.','ராஜா இந்தக் கட்டத்திலிருந்து 2 அடி தூரத்தில் இருக்கிறான்.'],
+    none:()=>['கால்தடம் இல்லை.','ராஜா இங்கிருந்து ரொம்ப தூரத்தில் இருக்கிறான்.'],
+    noneN:()=>['கால்தடம் இல்லை.','ரொம்ப இருட்டு, தூரம் தெரியவில்லை. ராஜா பக்கத்தில் இல்லை.'],
+    nodart:()=>['ஊசிகள் தீர்ந்துவிட்டன!','கூண்டு வையுங்கள் அல்லது தேடுங்கள்.'],
+    miss:()=>['தவறிவிட்டது!','ராஜா பயந்து அந்தக் கட்டத்திலிருந்து 2 அடி ஓடிவிட்டான்.'],
+    cageUp:()=>['கூண்டை எடுத்துவிட்டீர்கள்.','இதற்கு உங்கள் முறை போகாது. வேறு இடத்தில் வையுங்கள்.'],
+    cageFull:()=>['இரண்டு கூண்டுகளையும் வைத்துவிட்டீர்கள்.','முதலில் ஒரு கூண்டைத் தொட்டு எடுங்கள்.'],
+    bolt:n=>[n+' கட்டத்திலிருந்து ராஜா பாய்ந்து ஓடினான்!','அவன் அங்கேயே ஒளிந்திருந்தான்! 2 அடி ஓடிவிட்டான்.'],
+    cageSet:n=>[n+' கட்டத்தில் கூண்டு வைத்தீர்கள்.','ராஜா அதற்குள் நுழையலாம்!'],
+    langur:w=>['குரங்குகள் கத்துகின்றன!','ராஜா '+w+' இருக்கிறான் என்று குரங்குகள் சொல்கின்றன. பச்சைக் கோடுகளைப் பாருங்கள். குரங்குகள் எப்போதும் உண்மையே சொல்லும்!'],
+    person:(who,w)=>[who+' சொல்கிறார்:','"ராஜாவை '+w+' பார்த்தேன்!" வெள்ளைக் கோடுகளைப் பாருங்கள். ஆனால் அது சரியா?'],
+    dart:()=>['பிடித்துவிட்டீர்கள்!','ஊசி வேலை செய்தது. ராஜா தூங்குகிறான்.'],
+    cage:()=>['கூண்டில் சிக்கினான்!','ராஜா உள்ளே நுழைந்ததும் கதவு மூடிக்கொண்டது.'],
+    escape:()=>['ராஜா காட்டுக்குள் போய்விட்டான்.','அவன் பெரிய காட்டுக்குள் ஓடிவிட்டான். மீண்டும் முயற்சி செய்யுங்கள்!'],
+    time:()=>['நள்ளிரவு ஆகிவிட்டது.','இப்போது ராஜாவைக் கண்டுபிடிக்க முடியாத அளவுக்கு இருட்டு. மீண்டும் முயற்சி செய்யுங்கள்!']},
+  safe:'நீங்கள் வென்றீர்கள்: ராஜா பிடிபட்டான்!',away:'நீங்கள் தோற்றீர்கள்: ராஜா தப்பிவிட்டான்!',
+  pers:{hungry:'இன்று ராஜாவுக்குப் பசி, அதனால் ஆடுகளைத் தேடிப் போனான்.',curious:'இன்று ராஜா ஆர்வமாக இருந்தான், மக்களைப் பார்க்கப் போனான்.',lazy:'இன்று ராஜா சோம்பலாக இருந்தான், நிழலையும் தண்ணீரையும் தேடினான்.'},
+  watch:' அவன் நடந்த வழியை வரைபடத்தில் பாருங்கள்!',
+  starsNote:'★ பிடிபட்டது  •  ★ மாலை 6 மணிக்கு முன்  •  ★ அதிகபட்சம் 1 ஊசி',
+  copy:'என் முடிவை நகலெடுக்கவும்',wa:'WhatsApp-இல் பகிருங்கள்',waWin:'WhatsApp-இல் நண்பருக்குச் சவால் விடுங்கள்',waLose:'நண்பர்களால் பிடிக்க முடியுமா? WhatsApp-இல் கேளுங்கள்',beat:'என்னை முந்த முடியுமா? 💪',copied:'நகலெடுக்கப்பட்டது! எங்கு வேண்டுமானாலும் ஒட்டிப் பகிரலாம்.',selected:'உரை தேர்ந்தெடுக்கப்பட்டது. நகலெடுத்துப் பகிருங்கள்.',again:'மீண்டும் விளையாடுங்கள்',
+  share:(lv,win,time,st)=>'ராஜாவைத் தேடு! ('+lv+')\n'+(win?'ராஜாவை '+time+' மணிக்குப் பிடித்தேன்! '+st:'ராஜா என்னிடமிருந்து தப்பிவிட்டான்! 🐯💨'),
+  cap:{arrive:(t,n)=>t+': நீங்கள் வந்தபோது ராஜா '+n+' கட்டத்தில் ஒளிந்திருந்தான்.',turn:(k,n,t)=>'நகர்வு '+k+' / '+n+' · '+t+': ',act:{'🔍':'நீங்கள் தேடினீர்கள்.','💬':'நீங்கள் ஊர்க்காரரிடம் கேட்டீர்கள்.','🪤':'நீங்கள் கூண்டு வைத்தீர்கள்.','🎯':'நீங்கள் மயக்க ஊசி போட்டீர்கள்.'},dartAt:n=>n+' கட்டத்தில் மயக்க ஊசி போட்டீர்கள்.',dartMiss:n=>n+' கட்டத்தில் மயக்க ஊசி போட்டீர்கள், அது தவறியது.',scared:n=>' பயந்து, ராஜா '+n+' கட்டத்துக்கு ஓடுகிறான்.',stay:n=>' ராஜா '+n+' கட்டத்திலேயே இருக்கிறான்.',walk:n=>' ராஜா '+n+' கட்டத்துக்கு நடக்கிறான்.',run:n=>' ராஜா '+n+' கட்டத்துக்கு ஓடுகிறான்.',back:n=>' ராஜா சுற்றி ஓடி மீண்டும் '+n+' கட்டத்துக்கே வருகிறான்.',
+    cage:' டப்! கூண்டில் சிக்கினான்.',dart:' ஊசி பட்டது. தூக்கக் கலக்கப் புலி!',escape:' காட்டுக்குள் ஓடிவிட்டான்.',time:' பிறகு ரொம்ப இருட்டாகிவிட்டது.'}}
+};
+let lang='en';
+const tx=()=>L[lang];
+const $=s=>document.querySelector(s);
+const T=i=>MAP[Math.floor(i/W)][i%W];
+const ZN=i=>tx().Z[T(i)];
+const rc=i=>[Math.floor(i/W),i%W];
+const dist=(a,b)=>{const[x,y]=rc(a),[p,q]=rc(b);return Math.abs(x-p)+Math.abs(y-q)};
+const nbs=i=>{const[r,c]=rc(i),o=[];if(r>0)o.push(i-W);if(r<H-1)o.push(i+W);if(c>0)o.push(i-1);if(c<W-1)o.push(i+1);return o};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const timeOf=t=>{const m=360+(t-1)*90;if(m>=1440)return tx().midnight;return tx().clock(Math.floor(m/60),String(m%60).padStart(2,'0'))};
+const night=()=>g.turn>=9;
+const winBadge=o=>`<circle cx="82" cy="82" r="22" fill="#fff" stroke="#15573c" stroke-width="4"/>`+(o==='cage'?'<use href="#cage" x="66" y="66" width="32" height="32"/>':'<use href="#dart" x="61" y="59" width="44" height="44"/>');
+const face=sleep=>`<svg viewBox="0 0 100 100" class="big" style="overflow:visible"><use href="#face"/>${sleep?'<path d="M30 50q6 5 12 0M58 50q6 5 12 0" stroke="#2a1a10" stroke-width="4" fill="none" stroke-linecap="round"/>'+winBadge(g.over):'<circle cx="36" cy="49" r="5.5" fill="#2a1a10"/><circle cx="64" cy="49" r="5.5" fill="#2a1a10"/>'}</svg>`;
+let g;
+const markSvg=(k,op)=>k==='fresh'?`<svg style="opacity:${op}" fill="#7a1c00" stroke="#fff8eb" stroke-width="5" paint-order="stroke"><use href="#paw"/></svg>`:k==='old'?`<svg style="opacity:${op}" fill="#fff8e7" stroke="#5a3e26" stroke-width="6" paint-order="stroke"><use href="#paw"/></svg>`:k==='spot'?`<svg style="opacity:${op};width:80%;height:80%;margin-top:6px" viewBox="0 0 100 100"><use href="#seen"/></svg>`:k==='miss'?`<svg style="opacity:${op};width:84%;height:84%;margin-top:6px" viewBox="0 0 100 100"><use href="#dart" x="6" y="-14" width="110" height="110"/><circle cx="27" cy="73" r="21" fill="#a32d2d" stroke="#fff" stroke-width="4"/><path d="M18 64l18 18M36 64L18 82" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`:k==='cage'?'<svg viewBox="0 0 100 100"><use href="#cage"/></svg>':`<svg style="opacity:${op}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="none" stroke="#555" stroke-width="2.5"/></svg>`;
+/* what the player had put on the map by the end of turn T (for the replay) */
+function marksAt(T){const m={},cg=new Set();for(const h of g.hist){if(h.t>T)break;if(h.k==='cage')cg.add(h.i);else if(h.k==='cageUp')cg.delete(h.i);else if(h.k!=='hit')m[h.i]=h}return{m,cg}}
+const track=(name,title)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:title||name,event:true})}catch(e){}};
+const started=()=>{if(!g.started){g.started=true;track('play-'+g.d,'Game played ('+g.d+')')}};
+
+/* message params: {z:cellIndex} -> zone name, {w:areaKey}, {who:index} */
+const arg=p=>p.z!=null?tx().Z[T(p.z)]:p.w?tx().area[p.w]:p.who!=null?tx().who[p.who]:p;
+const msgText=e=>tx().m[e.k](...e.p.map(arg));
+function say(k,...p){const e={k,p,t:g.turn};g.msg=e;g.log.unshift(e)}
+
+function step(p,o={}){
+  const pr=PERS[g.pers],cand=[p,...nbs(p)];
+  const w=cand.map(c=>{
+    const t=T(c);
+    if(t==='F'&&(o.noForest||o.from!=null||g.turn<5))return 0;
+    if(o.from!=null){if(c===p)return 0;const a=dist(c,o.from),b=dist(p,o.from);return a>b?3:a===b?1:.2}
+    let x=c===p?pr.stay:1;
+    if(pr.like.includes(t))x*=3;
+    if(g.cages.has(c))x*=2.5;
+    if(c===g.heard)x*=.3;
+    if(g.turn>=6&&rc(c)[0]<rc(p)[0])x*=1.7;
+    return x});
+  let s=w.reduce((a,b)=>a+b,0);if(!s)return p;
+  let r=Math.random()*s;for(let k=0;k<cand.length;k++){r-=w[k];if(r<=0)return cand[k]}
+  return cand[cand.length-1];
+}
+function expand(){const n=new Set();for(const p of g.poss)for(const c of [p,...nbs(p)])if(T(c)!=='F'&&!g.cages.has(c))n.add(c);g.poss=n}
+
+function newGame(d){
+  if(g){clearInterval(g.timer);clearTimeout(g.popT)}$('#endpop').hidden=true;
+  try{localStorage.setItem('raja-d',d)}catch(e){}
+  g={d,turn:1,pos:DEN,darts:3,cages:new Set(),marks:{},poss:new Set([DEN]),over:null,path:[DEN],pt:[0],sc:[false],acts:[],pers:pick(Object.keys(PERS)),mode:'search',show:DIFF[d].poss,heard:null,frozen:false,log:[],played:false,hist:[]};
+  for(let k=0;k<2;k++){g.pos=step(g.pos,{noForest:true});g.path.push(g.pos);g.pt.push(0);g.sc.push(false);expand()}
+  say('start');
+  $('#show').checked=g.show;
+  render();
+}
+
+function tigerTurn(from){
+  if(g.frozen){g.frozen=false;g.heard=null;if(g.d!=='easy')expand();return false}
+  let moves=from!=null?2:1;
+  if(night()&&Math.random()<DIFF[g.d].night)moves++;
+  for(let k=0;k<moves;k++){
+    g.pos=step(g.pos,from!=null&&k<2?{from}:{});g.path.push(g.pos);g.pt.push(g.turn);g.sc.push(from!=null&&k<2);
+    if(g.cages.has(g.pos)){end('cage');return true}
+    if(T(g.pos)==='F'){end('escape');return true}
+  }
+  const pm=(from!=null?2:1)+(night()?1:0);
+  for(let k=0;k<pm;k++)expand();
+  g.heard=null;
+  return false;
+}
+
+const AREA={above:i=>rc(i)[0]>0&&rc(i)[0]<3,below:i=>rc(i)[0]>3,road:i=>rc(i)[0]===3,left:i=>rc(i)[0]>0&&rc(i)[1]<3,right:i=>rc(i)[0]>0&&rc(i)[1]>=3};
+function tip(){
+  const [r,c]=rc(g.pos),langur=Math.random()<.15,truth=langur||Math.random()<DIFF[g.d].tip;
+  let a;
+  if(Math.random()<.5){const real=r<3?'above':r>3?'below':'road';a=truth?real:pick(['above','below','road'].filter(x=>x!==real))}
+  else{const real=c<3?'left':'right';a=truth?real:(real==='left'?'right':'left')}
+  g.tip=AREA[a];g.tipL=langur;
+  if(langur)say('langur',{w:a});else say('person',{who:Math.floor(Math.random()*6)},{w:a});
+}
+
+function act(i){
+  if(g.over)return;
+  started();
+  const m=g.mode;let from=null;g.tip=null;if(m!=='search')g.lastK=null;
+  if(m==='search'){
+    const d=dist(g.pos,i),k=d===0?'spot':d===1?'fresh':(d===2&&!night())?'old':'none';
+    g.marks[i]={k,t:g.turn};g.hist.push({i,k,t:g.turn});g.heard=i;g.acts.push('🔍');g.lastK=k;
+    if(k==='spot'){g.poss=new Set([i]);g.frozen=g.d==='easy'||(g.d==='normal'&&Math.random()<.5);say(g.d==='easy'?'spotE':'spot',{z:i})}
+    else{
+      g.poss=new Set([...g.poss].filter(p=>{const x=dist(p,i);return k==='fresh'?x===1:k==='old'?x===2:night()?x>=2:x>=3}));
+      if(k==='fresh')say('fresh',{z:i});else if(k==='old')say('old');else say(night()?'noneN':'none');
+    }
+  }else if(m==='dart'){
+    if(!g.darts){say('nodart');render();return}
+    g.darts--;g.acts.push('🎯');if(!g.darts)g.mode='search';
+    if(i===g.pos){g.hist.push({i,k:'hit',t:g.turn});end('dart');render();return}
+    g.marks[i]={k:'miss',t:g.turn};g.hist.push({i,k:'miss',t:g.turn});g.poss.delete(i);from=i;say('miss');
+  }else if(m==='cage'){
+    if(g.cages.has(i)){g.cages.delete(i);g.hist.push({i,k:'cageUp',t:g.turn});say('cageUp');render();return}
+    if(g.cages.size>=2){say('cageFull');render();return}
+    g.acts.push('🪤');
+    if(i===g.pos){g.poss=new Set([i]);from=i;say('bolt',{z:i})}
+    else{g.cages.add(i);g.hist.push({i,k:'cage',t:g.turn});g.poss.delete(i);say('cageSet',{z:i})}
+  }
+  if(!tigerTurn(from)){g.turn++;if(g.turn>12)end('time')}
+  render();
+}
+
+/* Easy-only coach: a short tip for the next move. Changes no rules. */
+function coach(){
+  if(g.over||g.d!=='easy')return null;
+  const C=tx().coach,left=13-g.turn;
+  if(g.lastK==='spot'&&g.darts)return{t:C.spot,m:'dart'};
+  if(left<=3&&(g.darts||g.cages.size<2))return{t:C.late(left),m:g.darts?'dart':'cage'};
+  if(g.lastK==='fresh')return{t:C.fresh,m:'search'};
+  if(g.lastK==='old')return{t:C.old,m:'search'};
+  if(g.show&&g.poss.size<=3&&g.darts&&g.turn>1)return{t:C.few(g.poss.size),m:'dart'};
+  return null;
+}
+function end(type){
+  g.over=type;
+  const win=type==='dart'||type==='cage';
+  g.stars=win?1+(g.turn<=8?1:0)+(g.darts>=2?1:0):0;
+  say(type);
+  track((win?'win':'lose-'+type)+'-'+g.d,(win?'Raja found':'Raja got away: '+type)+' ('+g.d+')');
+  if(!win){const used=g.acts.some(x=>x==='🎯'||x==='🪤');track((used?'lose-used-tools-':'lose-no-tools-')+g.d,(used?'Lost after using dart or cage':'Lost without using dart or cage')+' ('+g.d+')')}
+}
+
+function applyStatic(){
+  const X=tx();document.documentElement.lang=lang;document.title=X.title;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=X[el.dataset.t]});
+  $('#stepPrev').setAttribute('aria-label',X.prev);$('#stepNext').setAttribute('aria-label',X.next);
+  $('#rules').innerHTML=X.rules;$('#rules2').innerHTML=X.rules;
+  const lb=$('#lang');lb.textContent=X.langBtn;lb.lang=lang==='en'?'ta':'en';
+  const tw=$('#topwa');tw.href='https://wa.me/?text='+encodeURIComponent(X.inv+'\n'+X.tag+'\n'+X.play+' https://findraja.itch.io/v1\n#FindRaja');tw.setAttribute('aria-label',X.topShareL);
+}
+
+function render(){
+  const X=tx(),b=$('#board'),winOver=g.over==='dart'||g.over==='cage';b.classList.toggle('night',night()&&!g.over);
+  b.innerHTML=Array.from({length:N},(_,i)=>{
+    const t=T(i),mk=g.marks[i];let ic='',cls='cell t-'+t+(DARK.includes(t)?' dk':'');
+    if(g.over){}
+    else if(g.cages.has(i))ic=markSvg('cage',1);
+    else if(mk){
+      const op=Math.max(.35,1-(g.turn-mk.t)*.25);
+      ic=markSvg(mk.k,op);
+    }
+    if(g.over&&i===g.pos)cls+=winOver?' end-win':' end-lose';
+    if(!g.over&&g.show&&g.poss.has(i))cls+=' poss';
+    if(!g.over&&g.tip&&g.tip(i))cls+=' tip'+(g.tipL?' tipL':'');
+    return `<button class="${cls}" data-i="${i}" aria-label="${X.cell(X.Z[t],Math.floor(i/W)+1,i%W+1)}"><span class="lb">${X.Z[t]}</span><span class="mkc" style="display:contents">${ic}</span></button>`}).join('');
+  $('#time').textContent=g.over==='time'?X.midnight:timeOf(g.turn);
+  $('#pips').innerHTML=Array.from({length:12},(_,k)=>`<i class="${k<g.turn-1?(k>=8?'n':'d'):''}${k===g.turn-1&&!g.over?' now':''}"></i>`).join('');
+  const [h,s]=msgText(g.msg);$('#msg').textContent=h;$('#sub').textContent=s;
+  $('#darts').textContent=g.darts;$('#cages').textContent=2-g.cages.size;
+  const tb=$('#turnb');tb.hidden=false;tb.className='turnb'+(g.over?(winOver?' win':' lose'):'');tb.textContent=g.over?(winOver?X.caughtBadge:(g.over==='time'?X.timeUpBadge:X.escapedBadge)):X.turn(Math.min(g.turn,12));
+  const td=$('#topDarts'),tc=$('#topCages');td.innerHTML='<span aria-hidden="true">🎯</span><b>'+g.darts+'</b>';tc.innerHTML='<span aria-hidden="true">🪤</span><b>'+(2-g.cages.size)+'</b>';
+  td.setAttribute('aria-label',X.dartsLeft(g.darts));tc.setAttribute('aria-label',X.cagesLeft(2-g.cages.size));
+  td.disabled=!!g.over||!g.darts;tc.disabled=!!g.over;td.classList.toggle('on',!g.over&&g.mode==='dart');tc.classList.toggle('on',!g.over&&g.mode==='cage');
+  document.body.classList.toggle('playing',!g.over);
+  document.querySelectorAll('.act').forEach(a=>{a.setAttribute('aria-pressed',a.dataset.m===g.mode);if(a.dataset.m==='dart')a.disabled=!g.darts});
+  const lg=!g.over&&g.tip&&g.tipL,co=lg?null:coach();$('#hint').textContent=lg?X.langurBar:co?co.t:(X.hint[g.mode]||'');$('#hint').classList.toggle('coach',!!co||lg);
+  document.querySelectorAll('.act').forEach(a=>a.classList.toggle('rec',!!co&&a.dataset.m===co.m));
+  $('#cnt').textContent=g.show&&!g.over?X.sq(g.poss.size):'';
+  document.querySelectorAll('.lvl button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===g.d));$('#lvsel').value=g.d;
+  $('#log').innerHTML=g.log.map(e=>{const li=document.createElement('li');const [a,b2]=msgText(e);li.textContent=timeOf(e.t)+': '+a+' '+b2;return li.outerHTML}).join('');
+  const e=$('#end');$('#play').hidden=!!g.over;e.hidden=!g.over;
+  if(g.over){
+    const win=g.stars>0;
+    e.innerHTML=face(win)+`<h2 style="font-size:28px">${win?X.safe:X.away}</h2>`+(win?`<div class="stars" aria-label="${g.stars} / 3">${'★'.repeat(g.stars)}${'☆'.repeat(3-g.stars)}</div>`:'')+
+      `<p id="persp"></p>`+(win?`<p style="color:var(--soft);font-size:14px" id="sn"></p>`:'')+
+      `<div class="share" id="stext"></div><div class="sbtn"><a id="wa" class="wabig" target="_blank" rel="noopener"></a><button id="copy"></button></div><p id="copied" style="min-height:1.5em;margin:6px 0 0;color:var(--soft);font-size:14px"></p>`+
+      `<button class="again" id="again"></button>`;
+    $('#persp').textContent=X.pers[g.pers]+X.watch;if(win)$('#sn').textContent=X.starsNote;
+    $('#copy').textContent=X.copy;$('#wa').textContent=win?X.waWin:X.waLose;$('#again').textContent=X.again;
+    const st=shareText();$('#stext').textContent=st;$('#wa').href='https://wa.me/?text='+encodeURIComponent(st);
+    $('#wa').onclick=()=>track('share-whatsapp','Shared on WhatsApp');
+    const oldCopy=()=>{let ok=false;try{const ta=document.createElement('textarea');ta.value=st;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}
+      if(ok){$('#copied').textContent=tx().copied;return}
+      const r=document.createRange();r.selectNodeContents($('#stext'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#copied').textContent=tx().selected};
+    $('#copy').onclick=()=>{track('share-copy','Copied result');
+      try{navigator.clipboard.writeText(st).then(()=>{$('#copied').textContent=tx().copied},oldCopy)}catch(e){oldCopy()}};
+    $('#again').onclick=()=>newGame(g.d);
+  }
+  $('#walk').hidden=!g.over;
+  if(g.over){if(!g.played){g.played=true;g.steps=buildSteps();g.rk=g.steps.length-1;drawPath();g.popT=setTimeout(showEnd,700)}else drawPath()}else clearInterval(g.timer);
+}
+function shareText(){
+  const X=tx(),win=g.stars>0;
+  const end=win?(g.over==='cage'?'🐯🪤':'🐯😴'):(g.over==='escape'?'🌳':'🌙');
+  return X.share(X[g.d],win,timeOf(g.turn),'⭐'.repeat(g.stars))+'\n'+g.acts.join('')+end+(win?'\n'+X.beat:'')+'\n'+X.tag+'\n'+X.play+' https://findraja.itch.io/v1\n#FindRaja';
+}
+/* replay steps: one per player turn, starting from where Raja hid when the player arrived (head start not shown) */
+function buildSteps(){
+  const st=[],arrive=g.pt.lastIndexOf(0);
+  st.push({t:0,end:arrive,moves:0});
+  const last=g.over==='time'?12:g.turn;
+  for(let t=1;t<=last;t++){
+    const idx=g.pt.lastIndexOf(t),moves=g.pt.filter(x=>x===t).length;
+    st.push({t,end:idx>=0?idx:g.path.length-1,moves});
+  }
+  return st;
+}
+function caption(k){
+  const C=tx().cap,S=g.steps,s=S[k],n=ZN(g.path[s.end]);
+  if(k===0)return C.arrive(timeOf(1),n);
+  const dh=g.hist.find(h=>h.t===s.t&&(h.k==='miss'||h.k==='hit'));
+  let c=C.turn(k,S.length-1,timeOf(s.t))+(dh?(dh.k==='miss'?C.dartMiss(ZN(dh.i)):C.dartAt(ZN(dh.i))):(C.act[g.acts[s.t-1]]||''));
+  const same=g.path[s.end]===g.path[S[k-1].end];
+  if(s.moves)c+=same?(s.moves>1?C.back(n):C.stay(n)):s.moves>1?(dh&&dh.k==='miss'?C.scared(n):C.run(n)):C.walk(n);
+  else if(!(k===S.length-1&&g.over==='dart'))c+=C.stay(n);
+  if(k===S.length-1)c+=C[g.over];
+  return c;
+}
+function drawPath(){
+  const b=$('#board');let s=b.querySelector('.trailsvg');if(!g.over){if(s)s.remove();return}
+  if(!g.steps)g.steps=buildSteps();
+  const br=b.getBoundingClientRect(),cs=b.querySelectorAll('.cell');
+  const P=g.path.slice(g.steps[0].end,g.steps[g.rk].end+1).map(i=>{const r=cs[i].getBoundingClientRect();return[r.left-br.left+r.width/2,r.top-br.top+r.height/2]});
+  const a0=g.steps[0].end;let red='';for(let j=1;j<P.length;j++)if(g.sc[a0+j])red+=`<line x1="${P[j-1][0]}" y1="${P[j-1][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#e24b4a" stroke-width="6" stroke-dasharray="9 6" stroke-linecap="round"/>`;
+  const pts=P.map(q=>q.join(',')).join(' '),[x,y]=P[P.length-1],sz=cs[0].getBoundingClientRect().width*.8,last=g.rk===g.steps.length-1,sleep=last&&(g.over==='dart'||g.over==='cage');
+  const html=`<polyline points="${pts}" fill="none" stroke="#2a1a10" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><polyline points="${pts}" fill="none" stroke="#ffb15c" stroke-width="5" stroke-dasharray="2 9" stroke-linejoin="round" stroke-linecap="round"/>`+red+
+    `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="9" fill="#fff" stroke="#2a1a10" stroke-width="3"/>`+
+    `<svg x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" viewBox="0 0 100 100" overflow="visible"><use href="#face"/>${sleep?'<path d="M30 50q6 5 12 0M58 50q6 5 12 0" stroke="#2a1a10" stroke-width="4" fill="none" stroke-linecap="round"/>'+winBadge(g.over):'<circle cx="36" cy="49" r="5.5" fill="#2a1a10"/><circle cx="64" cy="49" r="5.5" fill="#2a1a10"/>'}</svg>`;
+  if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','trailsvg');b.appendChild(s)}
+  s.setAttribute('viewBox','0 0 '+br.width+' '+br.height);s.innerHTML=html;
+  const T0=g.steps[g.rk].t,{m:MK,cg:CG}=marksAt(T0);
+  cs.forEach((c,i)=>{const h=MK[i],box=c.querySelector('.mkc');if(box)box.innerHTML=CG.has(i)?markSvg('cage',1):h?markSvg(h.k,h.t===T0?1:.6):''});
+  $('#walkt').textContent=caption(g.rk);
+  $('#stepPrev').disabled=g.rk<=0;$('#stepNext').disabled=g.rk>=g.steps.length-1;
+}
+function showEnd(){
+  if(!g||!g.over)return;
+  const X=tx(),win=g.stars>0,st=shareText();
+  $('#epbody').innerHTML=face(win)+`<h2 id="eph" class="${win?'won':'lost'}"></h2>`+(win?`<div class="stars" aria-label="${g.stars} / 3">${'★'.repeat(g.stars)}${'☆'.repeat(3-g.stars)}</div><p id="epsn" style="font-size:14px"></p>`:'')+
+    `<p id="epsub"></p><div class="sbtn"><a id="epwa" class="wabig" target="_blank" rel="noopener"></a></div><div class="ebtns"><button type="button" class="ghost" id="eppath"></button><button type="button" class="again" id="epagain"></button></div>`;
+  $('#eph').textContent=win?X.safe:X.away;if(win)$('#epsn').textContent=X.starsNote;
+  $('#epsub').textContent=msgText(g.msg)[1];
+  const wa=$('#epwa');wa.textContent=win?X.waWin:X.waLose;wa.href='https://wa.me/?text='+encodeURIComponent(st);wa.onclick=()=>track('share-whatsapp','Shared on WhatsApp');
+  $('#eppath').textContent=X.seePath;$('#eppath').onclick=closeEnd;
+  $('#epagain').textContent=X.again;$('#epagain').onclick=()=>newGame(g.d);
+  $('#epx').setAttribute('aria-label',X.closeL);
+  $('#endpop').hidden=false;$('#epx').focus({preventScroll:true});
+}
+function closeEnd(){if($('#endpop').hidden)return;$('#endpop').hidden=true;if(g&&g.over)play()}
+function play(){
+  clearInterval(g.timer);g.steps=buildSteps();g.rk=0;drawPath();
+  g.timer=setInterval(()=>{if(g.rk>=g.steps.length-1){clearInterval(g.timer);return}g.rk++;drawPath()},1100);
+}
+function setLang(l){lang=l;const reopen=!$('#endpop').hidden;if(g)track('lang-'+l,'Switched language to '+l);try{localStorage.setItem('raja-lang',l)}catch(e){}applyStatic();if(g)render();if(reopen)showEnd()}
+const ro=new ResizeObserver(()=>{if(g&&g.over)drawPath()});ro.observe($('#board'));
+$('#replay').addEventListener('click',()=>play());
+$('#walkAgain').addEventListener('click',()=>{if(g)newGame(g.d)});
+$('#stepPrev').addEventListener('click',()=>{if(g&&g.over){clearInterval(g.timer);if(g.rk>0){g.rk--;drawPath()}}});
+$('#stepNext').addEventListener('click',()=>{if(g&&g.over){clearInterval(g.timer);if(g.rk<g.steps.length-1){g.rk++;drawPath()}}});
+$('#topDarts').addEventListener('click',()=>{if(g&&!g.over&&g.darts){g.mode='dart';render()}});
+$('#topCages').addEventListener('click',()=>{if(g&&!g.over){g.mode='cage';render()}});
+const openHow=()=>{$('#modal').hidden=false;$('#modal .box').scrollTop=0;$('#gotit').focus({preventScroll:true})};
+const closeHow=()=>{$('#modal').hidden=true;try{localStorage.setItem('raja-seen','1')}catch(e){}$('#howbtn').focus()};
+$('#howbtn').addEventListener('click',openHow);
+$('#gotit').addEventListener('click',closeHow);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeHow()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#endpop').hidden)closeEnd();else if(!$('#modal').hidden)closeHow()});
+$('#epx').addEventListener('click',closeEnd);
+$('#endpop').addEventListener('click',e=>{if(e.target.id==='endpop')closeEnd()});
+$('#lvsel').addEventListener('change',e=>newGame(e.target.value));
+$('#topwa').addEventListener('click',()=>track('share-whatsapp-top','Shared invite from header'));
+$('#lang').addEventListener('click',()=>setLang(lang==='en'?'ta':'en'));
+$('#board').addEventListener('click',ev=>{const c=ev.target.closest('.cell');if(c)act(+c.dataset.i)});
+document.querySelectorAll('.act').forEach(a=>a.addEventListener('click',()=>{
+  if(g.over)return;
+  if(a.dataset.m==='tip'){started();g.tip=null;g.lastK=null;g.acts.push('💬');tip();if(!tigerTurn(null)){g.turn++;if(g.turn>12)end('time')}render();return}
+  g.mode=a.dataset.m;render()}));
+document.querySelectorAll('.lvl button').forEach(x=>x.addEventListener('click',()=>newGame(x.dataset.d)));
+$('#show').addEventListener('change',e=>{g.show=e.target.checked;render()});
+let d0='easy',l0='en';try{d0=localStorage.getItem('raja-d')||'easy';l0=localStorage.getItem('raja-lang')||'en'}catch(e){}
+lang=L[l0]?l0:'en';applyStatic();
+newGame(DIFF[d0]?d0:'easy');
+let seen=null;try{seen=localStorage.getItem('raja-seen')}catch(e){}
+if(!seen)openHow();
+}
+</script>
+<!-- GoatCounter analytics: no cookies, no personal data. Dashboard: https://findraja.goatcounter.com -->
+<script data-goatcounter="https://findraja.goatcounter.com/count" data-goatcounter-settings='{"allow_frame":true}' async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
